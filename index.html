@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>بازی ماشین کمال - نسخه توربو</title>
+    <title>بازی ماشین جنگی کمال</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * {
@@ -12,204 +12,290 @@
             padding: 0;
             user-select: none;
             -webkit-user-select: none;
+            -webkit-tap-highlight-color: transparent;
         }
         body {
-            background-color: #090a0f;
+            background-color: #07080d;
             color: #fff;
             font-family: Tahoma, sans-serif;
             overflow: hidden;
             display: flex;
-            flex-direction: column;
             align-items: center;
             justify-content: center;
             width: 100vw;
             height: 100vh;
         }
-        #hud {
+
+        /* پنل بالایی جنگی */
+        #top-hud {
             position: fixed;
-            top: 10px;
-            width: 94%;
-            max-width: 410px;
+            top: 8px;
+            width: 95%;
+            max-width: 420px;
+            background: linear-gradient(180deg, rgba(16, 20, 36, 0.92), rgba(9, 11, 20, 0.92));
+            border: 1.5px solid #ff2a5f;
+            border-radius: 14px;
+            padding: 8px 12px;
+            z-index: 15;
+            box-shadow: 0 0 18px rgba(255, 42, 95, 0.35);
+        }
+        .hud-row {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(12, 16, 28, 0.85);
-            padding: 8px 14px;
-            border-radius: 14px;
-            border: 1.5px solid #00f3ff;
-            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
-            z-index: 10;
-        }
-        .hud-title {
-            color: #00f3ff;
-            font-weight: bold;
-            font-size: 14px;
-            text-shadow: 0 0 6px #00f3ff;
-        }
-        .hud-stats {
-            display: flex;
-            gap: 12px;
             font-size: 13px;
             font-weight: bold;
+            margin-bottom: 6px;
         }
-        .score-txt { color: #ffeb3b; }
-        .best-txt { color: #00ff88; }
+        .hud-row:last-child { margin-bottom: 0; }
+        .game-tag {
+            color: #00f3ff;
+            text-shadow: 0 0 8px #00f3ff;
+        }
+        .kills-tag {
+            color: #ff4d4d;
+        }
+        .score-tag {
+            color: #ffd000;
+        }
+        .best-tag {
+            color: #00ff88;
+        }
 
-        #nitro-bar-wrap {
-            position: fixed;
-            top: 56px;
-            width: 94%;
-            max-width: 410px;
+        /* نوارهای سلامتی و نیترو */
+        .bars-wrap {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .bar-box {
+            background: rgba(255,255,255,0.1);
             height: 8px;
-            background: rgba(255, 255, 255, 0.15);
             border-radius: 6px;
             overflow: hidden;
-            z-index: 10;
+            position: relative;
+        }
+        #hp-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff1744, #00e676);
+            transition: width 0.12s;
         }
         #nitro-bar {
             width: 100%;
             height: 100%;
-            background: linear-gradient(90deg, #00f3ff, #ff0055);
+            background: linear-gradient(90deg, #00b0ff, #d500f9);
             transition: width 0.1s;
         }
 
         canvas {
             display: block;
-            background-color: #1c1e26;
+            background: #171922;
         }
 
+        /* منوی شروع و پایان */
         #start-screen, #game-over-screen {
             position: fixed;
-            background: rgba(12, 15, 26, 0.96);
-            padding: 26px 20px;
-            border-radius: 18px;
-            text-align: center;
-            border: 2px solid #00f3ff;
-            box-shadow: 0 0 30px rgba(0, 243, 255, 0.45);
-            z-index: 25;
+            background: linear-gradient(160deg, rgba(14, 18, 32, 0.97), rgba(25, 10, 22, 0.97));
+            border: 2px solid #ff2a5f;
+            box-shadow: 0 0 35px rgba(255, 42, 95, 0.5);
+            border-radius: 20px;
+            padding: 24px 20px;
             width: 88%;
-            max-width: 350px;
+            max-width: 355px;
+            text-align: center;
+            z-index: 30;
         }
         h1 {
+            font-size: 21px;
             color: #00f3ff;
-            margin-bottom: 8px;
-            font-size: 22px;
-            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.7);
+            margin-bottom: 6px;
         }
-        .subtitle {
-            color: #ff0055;
-            font-size: 13px;
+        .badge {
+            display: inline-block;
+            background: rgba(255, 42, 95, 0.22);
+            border: 1px solid #ff2a5f;
+            color: #ff6b8b;
+            font-size: 12px;
             font-weight: bold;
+            padding: 3px 12px;
+            border-radius: 20px;
             margin-bottom: 14px;
         }
-        p {
-            color: #d0d7e5;
-            margin-bottom: 18px;
+        .guide {
+            text-align: right;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 12px;
+            padding: 12px;
             font-size: 13px;
-            line-height: 1.7;
+            line-height: 1.8;
+            color: #e2e8f0;
+            margin-bottom: 18px;
+            border: 1px solid rgba(255,255,255,0.08);
         }
-        .btn-main {
-            background: linear-gradient(45deg, #ff0055, #ff6600);
-            color: white;
+        .btn-play {
+            width: 100%;
+            padding: 13px;
             border: none;
-            padding: 13px 32px;
+            border-radius: 14px;
+            font-family: Tahoma, sans-serif;
             font-size: 17px;
             font-weight: bold;
-            border-radius: 30px;
+            color: #fff;
+            background: linear-gradient(90deg, #ff1744, #ff6d00);
+            box-shadow: 0 6px 20px rgba(255, 23, 68, 0.55);
             cursor: pointer;
-            font-family: Tahoma, sans-serif;
-            box-shadow: 0 4px 18px rgba(255, 0, 85, 0.6);
         }
-        .btn-main:active {
-            transform: scale(0.95);
-        }
+        .btn-play:active { transform: scale(0.97); }
 
-        .controls {
+        /* دکمه‌های جنگی پایین صفحه */
+        #combat-controls {
             position: fixed;
-            bottom: 18px;
-            width: 100%;
-            max-width: 420px;
+            bottom: 14px;
+            width: 96%;
+            max-width: 425px;
             display: flex;
             justify-content: space-between;
-            align-items: center;
-            padding: 0 18px;
-            z-index: 15;
+            align-items: flex-end;
+            z-index: 20;
             pointer-events: none;
         }
-        .ctrl-btn {
-            width: 72px;
-            height: 72px;
-            background: rgba(0, 243, 255, 0.16);
-            border: 2px solid #00f3ff;
-            border-radius: 50%;
+        .steer-group {
             display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 28px;
-            color: #fff;
+            gap: 10px;
             pointer-events: auto;
-            box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
         }
-        .ctrl-btn:active {
-            background: rgba(0, 243, 255, 0.5);
-            transform: scale(0.93);
+        .action-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            pointer-events: auto;
         }
-        .nitro-btn {
+        .action-row {
+            display: flex;
+            gap: 10px;
+        }
+
+        .t-btn {
             width: 64px;
             height: 64px;
-            background: rgba(255, 0, 85, 0.22);
-            border: 2px solid #ff0055;
-            border-radius: 50%;
+            border-radius: 16px;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
-            font-size: 26px;
-            pointer-events: auto;
-            box-shadow: 0 0 14px rgba(255, 0, 85, 0.35);
+            font-weight: bold;
+            color: #fff;
+            backdrop-filter: blur(6px);
+            transition: transform 0.08s, background 0.1s;
         }
-        .nitro-btn:active {
-            background: rgba(255, 0, 85, 0.6);
-            transform: scale(0.93);
+        .t-btn:active {
+            transform: scale(0.9);
+        }
+
+        .btn-move {
+            background: rgba(0, 243, 255, 0.16);
+            border: 2px solid #00f3ff;
+            box-shadow: 0 0 14px rgba(0, 243, 255, 0.3);
+            font-size: 24px;
+        }
+        .btn-move:active { background: rgba(0, 243, 255, 0.45); }
+
+        .btn-fire {
+            width: 72px;
+            height: 72px;
+            border-radius: 20px;
+            background: linear-gradient(145deg, rgba(255, 23, 68, 0.45), rgba(255, 109, 0, 0.45));
+            border: 2px solid #ff3d00;
+            box-shadow: 0 0 18px rgba(255, 61, 0, 0.55);
+            font-size: 24px;
+        }
+        .btn-fire:active { background: rgba(255, 23, 68, 0.85); }
+
+        .btn-nitro {
+            width: 56px;
+            height: 56px;
+            border-radius: 15px;
+            background: rgba(213, 0, 249, 0.25);
+            border: 2px solid #ea80fc;
+            box-shadow: 0 0 14px rgba(213, 0, 249, 0.4);
+            font-size: 20px;
+        }
+
+        .btn-emp {
+            width: 56px;
+            height: 56px;
+            border-radius: 15px;
+            background: rgba(255, 214, 0, 0.22);
+            border: 2px solid #ffd600;
+            box-shadow: 0 0 14px rgba(255, 214, 0, 0.4);
+            font-size: 13px;
+        }
+        .btn-emp.ready {
+            background: rgba(255, 214, 0, 0.55);
+            animation: pulseEmp 0.9s infinite alternate;
+        }
+        @keyframes pulseEmp {
+            from { box-shadow: 0 0 10px #ffd600; }
+            to { box-shadow: 0 0 22px #ff6d00; }
         }
     </style>
 </head>
 <body>
 
-    <div id="hud">
-        <div class="hud-title">🏎️ ماشین کمال</div>
-        <div class="hud-stats">
-            <div class="score-txt">امتیاز: <span id="score">0</span></div>
-            <div class="best-txt">رکورد: <span id="best">0</span></div>
+    <div id="top-hud">
+        <div class="hud-row">
+            <span class="game-tag">⚔️ ماشین جنگی کمال</span>
+            <span class="kills-tag">نابودی: <span id="kills">0</span></span>
+            <span class="score-tag">امتیاز: <span id="score">0</span></span>
+            <span class="best-tag">رکورد: <span id="best">0</span></span>
+        </div>
+        <div class="bars-wrap">
+            <div class="bar-box" title="سلامت زره"><div id="hp-bar"></div></div>
+            <div class="bar-box" title="نیترو"><div id="nitro-bar"></div></div>
         </div>
     </div>
-    <div id="nitro-bar-wrap"><div id="nitro-bar"></div></div>
 
     <div id="start-screen">
-        <h1>بازی برای کمال خانی</h1>
-        <div class="subtitle">نسخه توربو و نئونی 🔥</div>
-        <p>
-            ◀ ▶ : فرمان چپ و راست<br>
-            🔥 : نیترو و سرعت مافوق صوت<br>
-            🪙 سکه بگیر | 🛡️ سپر محافظ بردار
-        </p>
-        <button class="btn-main" id="btn-start">شروع مسابقه</button>
+        <h1>بازی ماشین جنگی کمال</h1>
+        <div class="badge">حالت رزمی و مسلح 🔥</div>
+        <div class="guide">
+            ◀ ▶ : مانور سریع در جاده جنگی<br>
+            🔫 : شلیک مسلسل لیزری و نابودی دشمن<br>
+            ⚡ : حمله موج شوک (با هر ۵ نابودی شارژ می‌شود)<br>
+            🔥 : نیترو و سرعت جنگی<br>
+            🔧 : آچار تعمیر زره | 🛡️ : سپر انرژی
+        </div>
+        <button class="btn-play" id="btn-start">ورود به میدان نبرد</button>
     </div>
 
     <div id="game-over-screen" style="display: none;">
-        <h1 style="color: #ff0055;">تصادف سنگین!</h1>
-        <p>
-            امتیاز کمال: <span id="final-score" style="color:#ffeb3b; font-weight:bold;">0</span><br>
-            بهترین رکورد: <span id="final-best" style="color:#00ff88; font-weight:bold;">0</span>
-        </p>
-        <button class="btn-main" id="btn-restart">مسابقه مجدد</button>
+        <h1 style="color: #ff2a5f;">ماشین کمال منهدم شد!</h1>
+        <div class="guide" style="text-align: center;">
+            امتیاز نهایی: <strong id="final-score" style="color:#ffd000;">0</strong><br>
+            تعداد دشمنان نابودشده: <strong id="final-kills" style="color:#ff5252;">0</strong><br>
+            بهترین رکورد: <strong id="final-best" style="color:#00ff88;">0</strong>
+        </div>
+        <button class="btn-play" id="btn-restart">نبرد دوباره</button>
     </div>
 
     <canvas id="gameCanvas"></canvas>
 
-    <div class="controls">
-        <div class="ctrl-btn" id="btn-left">◀</div>
-        <div class="nitro-btn" id="btn-nitro">🔥</div>
-        <div class="ctrl-btn" id="btn-right">▶</div>
+    <div id="combat-controls">
+        <div class="steer-group">
+            <div class="t-btn btn-move" id="btn-left">◀</div>
+            <div class="t-btn btn-move" id="btn-right">▶</div>
+        </div>
+
+        <div class="action-group">
+            <div class="action-row">
+                <div class="t-btn btn-emp" id="btn-emp">⚡<span style="font-size:10px;">شوک</span></div>
+                <div class="t-btn btn-nitro" id="btn-nitro">🔥</div>
+            </div>
+            <div class="t-btn btn-fire" id="btn-fire">🔫</div>
+        </div>
     </div>
 
     <script>
@@ -219,31 +305,31 @@
             }
         } catch (e) {}
 
-        // سیستم صدای داخلی (Web Audio API)
+        // صدای جنگی با Web Audio API
         let audioCtx = null;
         function initAudio() {
             if (!audioCtx) {
-                const AudioContext = window.AudioContext || window.webkitAudioContext;
-                if (AudioContext) audioCtx = new AudioContext();
+                const AudioCtor = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtor) audioCtx = new AudioCtor();
             }
-            if (audioCtx && audioCtx.state === 'suspended') {
-                audioCtx.resume();
-            }
+            if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
         }
 
-        function playTone(freq, type, duration, vol = 0.1) {
+        function sfx(freq, type, dur, vol = 0.12, slideFreq = null) {
             if (!audioCtx) return;
             try {
                 const osc = audioCtx.createOscillator();
                 const gain = audioCtx.createGain();
                 osc.type = type;
-                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                const now = audioCtx.currentTime;
+                osc.frequency.setValueAtTime(freq, now);
+                if (slideFreq) osc.frequency.exponentialRampToValueAtTime(slideFreq, now + dur);
+                gain.gain.setValueAtTime(vol, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
                 osc.connect(gain);
                 gain.connect(audioCtx.destination);
-                osc.start();
-                osc.stop(audioCtx.currentTime + duration);
+                osc.start(now);
+                osc.stop(now + dur);
             } catch (e) {}
         }
 
@@ -251,474 +337,543 @@
         const ctx = canvas.getContext('2d');
 
         function resizeCanvas() {
-            canvas.width = Math.min(window.innerWidth, 420);
+            canvas.width = Math.min(window.innerWidth, 430);
             canvas.height = window.innerHeight;
         }
         resizeCanvas();
         window.addEventListener('resize', resizeCanvas);
 
-        let gameRunning = false;
+        let running = false;
         let score = 0;
-        let bestScore = parseInt(localStorage.getItem('kamal_car_best') || '0');
+        let kills = 0;
+        let empCharge = 0; // هر 5 کشتن = 100%
+        let bestScore = parseInt(localStorage.getItem('kamal_war_best') || '0');
         document.getElementById('best').innerText = bestScore;
 
-        let baseSpeed = 6;
-        let roadOffset = 0;
-        let shakeTime = 0;
+        let roadSpeed = 7;
+        let roadPos = 0;
+        let shake = 0;
+        let shockwave = null;
+
+        let bullets = [];
         let enemies = [];
-        let items = []; // سکه و سپر
-        let particles = []; // دود، آتش و انفجار
-        let scenery = []; // درخت و چراغ کنار جاده
+        let pickups = [];
+        let particles = [];
+        let lastShotTime = 0;
 
         const player = {
-            width: 46,
-            height: 86,
-            x: canvas.width / 2 - 23,
-            y: canvas.height - 155,
-            speed: 7.5,
+            w: 48,
+            h: 88,
+            x: canvas.width / 2 - 24,
+            y: canvas.height - 165,
+            speed: 8,
+            hp: 100,
+            maxHp: 100,
+            nitro: 100,
+            shield: false,
             moveLeft: false,
             moveRight: false,
-            nitro: 100,
-            isNitro: false,
-            hasShield: false
+            firing: false,
+            boosting: false
         };
 
-        // ساخت درخت‌ها و تیرهای چراغ کنار جاده
-        function initScenery() {
-            scenery = [];
-            for (let y = 0; y < canvas.height + 100; y += 90) {
-                scenery.push({ y: y, side: 'left', type: Math.random() > 0.4 ? 'tree' : 'lamp' });
-                scenery.push({ y: y + 45, side: 'right', type: Math.random() > 0.4 ? 'tree' : 'lamp' });
-            }
-        }
-        initScenery();
-
-        function drawScenery() {
-            const roadMargin = 28;
-            // حاشیه سبز تیره کنار جاده
-            ctx.fillStyle = '#0f1c18';
-            ctx.fillRect(0, 0, roadMargin, canvas.height);
-            ctx.fillRect(canvas.width - roadMargin, 0, roadMargin, canvas.height);
-
-            // گاردریل قرمز و سفید
-            const segH = 24;
-            const offset = roadOffset % (segH * 2);
-            for (let y = -segH * 2 + offset; y < canvas.height; y += segH) {
-                const isRed = Math.floor((y - offset) / segH) % 2 === 0;
-                ctx.fillStyle = isRed ? '#ff0055' : '#e6e6e6';
-                ctx.fillRect(roadMargin - 5, y, 5, segH);
-                ctx.fillRect(canvas.width - roadMargin, y, 5, segH);
-            }
-
-            // درخت و چراغ برق
-            for (let i = 0; i < scenery.length; i++) {
-                const s = scenery[i];
-                const sx = s.side === 'left' ? 12 : canvas.width - 12;
-
-                if (s.type === 'tree') {
-                    ctx.fillStyle = '#00b862';
-                    ctx.beginPath();
-                    ctx.arc(sx, s.y, 9, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = '#00ff88';
-                    ctx.beginPath();
-                    ctx.arc(sx - 2, s.y - 2, 4, 0, Math.PI * 2);
-                    ctx.fill();
-                } else {
-                    ctx.fillStyle = '#ffeb3b';
-                    ctx.beginPath();
-                    ctx.arc(sx, s.y, 4, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.fillStyle = 'rgba(255, 235, 59, 0.22)';
-                    ctx.beginPath();
-                    ctx.arc(sx, s.y, 14, 0, Math.PI * 2);
-                    ctx.fill();
-                }
-            }
-        }
-
-        function drawRoad() {
-            ctx.fillStyle = '#1d2029';
+        function drawWarRoad() {
+            // آسفالت تیره جنگی
+            ctx.fillStyle = '#161922';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            drawScenery();
+            const margin = 24;
+            // حاشیه فلزی جنگی
+            ctx.fillStyle = '#0c0e14';
+            ctx.fillRect(0, 0, margin, canvas.height);
+            ctx.fillRect(canvas.width - margin, 0, margin, canvas.height);
 
-            const roadLeft = 28;
-            const roadWidth = canvas.width - 56;
-            const laneWidth = roadWidth / 3;
+            // چراغ‌های هشدار قرمز/نارنجی کنار جاده
+            const stripeH = 26;
+            const off = roadPos % (stripeH * 2);
+            for (let y = -stripeH * 2 + off; y < canvas.height; y += stripeH) {
+                const alt = Math.floor((y - off) / stripeH) % 2 === 0;
+                ctx.fillStyle = alt ? '#ff1744' : '#ff9100';
+                ctx.fillRect(margin - 4, y, 4, stripeH - 4);
+                ctx.fillRect(canvas.width - margin, y, 4, stripeH - 4);
+            }
 
-            // خط‌کشی وسط ۳ لاین
-            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
-            const dashH = 30;
-            const cycle = 60;
-            const offset = roadOffset % cycle;
+            // خطوط ۳ لاین جاده
+            const roadW = canvas.width - margin * 2;
+            const laneW = roadW / 3;
+            const dashH = 28;
+            const cycle = 56;
+            const lineOff = roadPos % cycle;
 
-            for (let lane = 1; lane < 3; lane++) {
-                const lx = roadLeft + lane * laneWidth - 2;
-                for (let y = -cycle + offset; y < canvas.height; y += cycle) {
-                    ctx.fillRect(lx, y, 4, dashH);
+            ctx.fillStyle = 'rgba(0, 243, 255, 0.32)';
+            for (let l = 1; l < 3; l++) {
+                const lx = margin + l * laneW - 2;
+                for (let y = -cycle + lineOff; y < canvas.height; y += cycle) {
+                    ctx.fillRect(lx, y, 3, dashH);
                 }
             }
         }
 
-        function drawCar(x, y, w, h, mainColor, accentColor, isPlayer) {
-            // سایه زیر ماشین
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-            ctx.fillRect(x + 4, y + 6, w, h);
+        function drawPlayerWarCar() {
+            const { x, y, w, h } = player;
 
-            // چرخ‌ها
-            ctx.fillStyle = '#070709';
-            ctx.fillRect(x - 4, y + 12, 5, 18);
-            ctx.fillRect(x + w - 1, y + 12, 5, 18);
-            ctx.fillRect(x - 4, y + h - 30, 5, 18);
-            ctx.fillRect(x + w - 1, y + h - 30, 5, 18);
+            // سایه
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.55)';
+            ctx.fillRect(x + 4, y + 7, w, h);
 
-            // بدنه اصلی
-            ctx.fillStyle = mainColor;
+            // چرخ‌های زرهی
+            ctx.fillStyle = '#050608';
+            ctx.fillRect(x - 5, y + 10, 6, 20);
+            ctx.fillRect(x + w - 1, y + 10, 6, 20);
+            ctx.fillRect(x - 5, y + h - 30, 6, 20);
+            ctx.fillRect(x + w - 1, y + h - 30, 6, 20);
+
+            // بدنه زرهی آبی نئونی
+            ctx.fillStyle = '#0288d1';
             ctx.fillRect(x, y, w, h);
+            ctx.strokeStyle = '#00f3ff';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(x, y, w, h);
 
-            // خط اسپرت وسط ماشین
-            ctx.fillStyle = accentColor;
-            ctx.fillRect(x + w / 2 - 4, y, 8, h);
+            // زره جلوی ماشین (گارد جنگی)
+            ctx.fillStyle = '#ff1744';
+            ctx.fillRect(x - 2, y - 3, w + 4, 8);
 
-            // شیشه جلو و عقب
-            ctx.fillStyle = '#10141f';
-            ctx.fillRect(x + 6, y + 16, w - 12, 16);
-            ctx.fillRect(x + 7, y + h - 26, w - 14, 12);
+            // شیشه ضدگلوله
+            ctx.fillStyle = '#0d1321';
+            ctx.fillRect(x + 7, y + 18, w - 14, 15);
 
-            // سقف
-            ctx.fillStyle = mainColor;
-            ctx.fillRect(x + 8, y + 34, w - 16, h - 62);
-
-            // اسپویلر (باله عقب) برای ماشین کمال
-            if (isPlayer) {
-                ctx.fillStyle = '#ff0055';
-                ctx.fillRect(x - 2, y + h - 7, w + 4, 6);
-            }
-
-            // نور چراغ‌های جلو
-            ctx.fillStyle = isPlayer ? 'rgba(0, 243, 255, 0.25)' : 'rgba(255, 235, 59, 0.15)';
-            ctx.beginPath();
-            ctx.moveTo(x + 5, y);
-            ctx.lineTo(x - 10, y - 45);
-            ctx.lineTo(x + w + 10, y - 45);
-            ctx.lineTo(x + w - 5, y);
-            ctx.closePath();
-            ctx.fill();
+            // برجک مسلسل دوگانه روی سقف
+            ctx.fillStyle = '#263238';
+            ctx.fillRect(x + w / 2 - 9, y + 38, 18, 22);
+            // لوله‌های مسلسل
+            ctx.fillStyle = '#eceff1';
+            ctx.fillRect(x + w / 2 - 7, y + 24, 4, 16);
+            ctx.fillRect(x + w / 2 + 3, y + 24, 4, 16);
 
             // چراغ جلو
-            ctx.fillStyle = isPlayer ? '#00f3ff' : '#ffeb3b';
-            ctx.fillRect(x + 4, y + 1, 9, 4);
-            ctx.fillRect(x + w - 13, y + 1, 9, 4);
+            ctx.fillStyle = '#00f3ff';
+            ctx.fillRect(x + 5, y + 5, 8, 4);
+            ctx.fillRect(x + w - 13, y + 5, 8, 4);
 
-            // چراغ ترمز عقب
-            ctx.fillStyle = '#ff1744';
-            ctx.fillRect(x + 4, y + h - 4, 9, 4);
-            ctx.fillRect(x + w - 13, y + h - 4, 9, 4);
-
-            // سپر محافظ آبی دور ماشین کمال
-            if (isPlayer && player.hasShield) {
+            // سپر انرژی
+            if (player.shield) {
                 ctx.strokeStyle = '#00f3ff';
                 ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.arc(x + w / 2, y + h / 2, h * 0.65, 0, Math.PI * 2);
+                ctx.arc(x + w / 2, y + h / 2, h * 0.68, 0, Math.PI * 2);
                 ctx.stroke();
             }
         }
 
-        function spawnParticles(x, y, color, count, speedScale = 1) {
-            for (let i = 0; i < count; i++) {
-                particles.push({
-                    x: x,
-                    y: y,
-                    vx: (Math.random() - 0.5) * 4 * speedScale,
-                    vy: (Math.random() * 3 + 1) * speedScale,
-                    size: Math.random() * 5 + 2,
-                    alpha: 1,
-                    color: color
-                });
+        function drawEnemyCar(e) {
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.fillRect(e.x + 3, e.y + 5, e.w, e.h);
+
+            // چرخ‌ها
+            ctx.fillStyle = '#090a0f';
+            ctx.fillRect(e.x - 4, e.y + 10, 5, 18);
+            ctx.fillRect(e.x + e.w - 1, e.y + 10, 5, 18);
+            ctx.fillRect(e.x - 4, e.y + e.h - 28, 5, 18);
+            ctx.fillRect(e.x + e.w - 1, e.y + e.h - 28, 5, 18);
+
+            // بدنه دشمن
+            ctx.fillStyle = e.color;
+            ctx.fillRect(e.x, e.y, e.w, e.h);
+            ctx.strokeStyle = '#ff5252';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(e.x, e.y, e.w, e.h);
+
+            // شیشه
+            ctx.fillStyle = '#11131a';
+            ctx.fillRect(e.x + 6, e.y + e.h - 32, e.w - 12, 14);
+
+            // نوار سلامتی کوچک بالای دشمن اگر زخمی باشد
+            if (e.hp < e.maxHp) {
+                const ratio = Math.max(0, e.hp / e.maxHp);
+                ctx.fillStyle = '#000';
+                ctx.fillRect(e.x, e.y - 8, e.w, 4);
+                ctx.fillStyle = '#ff1744';
+                ctx.fillRect(e.x, e.y - 8, e.w * ratio, 4);
             }
         }
 
         function spawnEnemy() {
-            const styles = [
-                { main: '#ff0055', accent: '#ffffff' },
-                { main: '#ff9100', accent: '#111111' },
-                { main: '#aa00ff', accent: '#00f3ff' },
-                { main: '#00c853', accent: '#ffeb3b' },
-                { main: '#eceff1', accent: '#ff0055' }
-            ];
-            const roadLeft = 28;
-            const laneWidth = (canvas.width - 56) / 3;
+            const margin = 24;
+            const laneW = (canvas.width - margin * 2) / 3;
             const lane = Math.floor(Math.random() * 3);
-            const w = 44;
+            const armored = Math.random() < 0.35;
+            const w = 46;
             const h = 82;
-            const x = roadLeft + lane * laneWidth + (laneWidth - w) / 2;
-            const st = styles[Math.floor(Math.random() * styles.length)];
+            const x = margin + lane * laneW + (laneW - w) / 2;
 
             enemies.push({
-                x: x,
+                x,
                 y: -h - 20,
-                width: w,
-                height: h,
-                mainColor: st.main,
-                accentColor: st.accent,
-                speedOffset: Math.random() * 1.5
+                w,
+                h,
+                hp: armored ? 40 : 20,
+                maxHp: armored ? 40 : 20,
+                color: armored ? '#b71c1c' : '#e65100',
+                speed: 1.5 + Math.random() * 1.5
             });
         }
 
-        function spawnItem() {
-            const roadLeft = 28;
-            const laneWidth = (canvas.width - 56) / 3;
+        function spawnPickup() {
+            const margin = 24;
+            const laneW = (canvas.width - margin * 2) / 3;
             const lane = Math.floor(Math.random() * 3);
-            const x = roadLeft + lane * laneWidth + laneWidth / 2;
-            const type = Math.random() < 0.8 ? 'coin' : 'shield';
+            const x = margin + lane * laneW + laneW / 2;
+            const roll = Math.random();
+            const type = roll < 0.45 ? 'repair' : (roll < 0.8 ? 'shield' : 'bonus');
 
-            items.push({
-                x: x,
-                y: -30,
-                radius: 14,
-                type: type
+            pickups.push({ x, y: -25, r: 15, type });
+        }
+
+        function addExplosion(x, y, color, count = 24, power = 2.4) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x,
+                    y,
+                    vx: (Math.random() - 0.5) * 5 * power,
+                    vy: (Math.random() - 0.5) * 5 * power,
+                    size: Math.random() * 5 + 2,
+                    alpha: 1,
+                    color
+                });
+            }
+        }
+
+        function fireBullet(now) {
+            if (now - lastShotTime < 150) return;
+            lastShotTime = now;
+            sfx(760, 'square', 0.08, 0.08, 280);
+
+            bullets.push({
+                x: player.x + player.w / 2 - 7,
+                y: player.y + 18,
+                w: 4,
+                h: 16
+            });
+            bullets.push({
+                x: player.x + player.w / 2 + 3,
+                y: player.y + 18,
+                w: 4,
+                h: 16
             });
         }
 
-        function drawItems() {
-            for (let i = 0; i < items.length; i++) {
-                const it = items[i];
-                if (it.type === 'coin') {
-                    ctx.fillStyle = '#ffd700';
-                    ctx.beginPath();
-                    ctx.arc(it.x, it.y, it.radius, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#fff59d';
-                    ctx.lineWidth = 2;
-                    ctx.stroke();
-                    ctx.fillStyle = '#b28704';
-                    ctx.font = 'bold 13px Tahoma';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('$', it.x, it.y + 4);
-                } else {
-                    ctx.fillStyle = 'rgba(0, 243, 255, 0.35)';
-                    ctx.beginPath();
-                    ctx.arc(it.x, it.y, it.radius + 2, 0, Math.PI * 2);
-                    ctx.fill();
-                    ctx.strokeStyle = '#00f3ff';
-                    ctx.lineWidth = 2.5;
-                    ctx.stroke();
-                    ctx.fillStyle = '#fff';
-                    ctx.font = 'bold 12px Tahoma';
-                    ctx.textAlign = 'center';
-                    ctx.fillText('🛡️', it.x, it.y + 4);
-                }
+        function triggerEmp() {
+            if (empCharge < 100 || !running) return;
+            empCharge = 0;
+            updateEmpButton();
+            shake = 22;
+            sfx(140, 'sawtooth', 0.45, 0.25, 45);
+            shockwave = { x: player.x + player.w / 2, y: player.y + player.h / 2, r: 10, maxR: 320 };
+
+            // نابودی یا آسیب سنگین به همه دشمنان روی صفحه
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                const e = enemies[i];
+                addExplosion(e.x + e.w / 2, e.y + e.h / 2, '#ffd600', 22, 2.2);
+                score += 30;
+                kills += 1;
+                enemies.splice(i, 1);
+            }
+            document.getElementById('kills').innerText = kills;
+            document.getElementById('score').innerText = score;
+        }
+
+        function updateEmpButton() {
+            const btn = document.getElementById('btn-emp');
+            if (empCharge >= 100) {
+                btn.classList.add('ready');
+                btn.innerHTML = '⚡<span style="font-size:10px;">آماده!</span>';
+            } else {
+                btn.classList.remove('ready');
+                btn.innerHTML = '⚡<span style="font-size:10px;">' + empCharge + '%</span>';
             }
         }
 
-        function update() {
+        function updateHud() {
+            document.getElementById('hp-bar').style.width = Math.max(0, (player.hp / player.maxHp) * 100) + '%';
+            document.getElementById('nitro-bar').style.width = player.nitro + '%';
+            document.getElementById('score').innerText = score;
+            document.getElementById('kills').innerText = kills;
+        }
+
+        function loop(now) {
             ctx.save();
-            if (shakeTime > 0) {
-                const dx = (Math.random() - 0.5) * 12;
-                const dy = (Math.random() - 0.5) * 12;
-                ctx.translate(dx, dy);
-                shakeTime--;
+            if (shake > 0) {
+                ctx.translate((Math.random() - 0.5) * 12, (Math.random() - 0.5) * 12);
+                shake--;
             }
 
-            const currentSpeed = (player.isNitro && player.nitro > 0) ? baseSpeed * 1.85 : baseSpeed;
+            const curSpeed = (player.boosting && player.nitro > 0) ? roadSpeed * 1.7 : roadSpeed;
 
-            if (gameRunning) {
-                roadOffset += currentSpeed;
-                for (let i = 0; i < scenery.length; i++) {
-                    scenery[i].y += currentSpeed;
-                    if (scenery[i].y > canvas.height + 30) {
-                        scenery[i].y = -30;
-                    }
-                }
+            if (running) {
+                roadPos += curSpeed;
 
-                // مدیریت نیترو
-                if (player.isNitro && player.nitro > 0) {
-                    player.nitro = Math.max(0, player.nitro - 0.8);
-                    spawnParticles(player.x + 12, player.y + player.height, '#00f3ff', 2, 1.5);
-                    spawnParticles(player.x + player.width - 12, player.y + player.height, '#ff0055', 2, 1.5);
-                    if (Math.random() < 0.2) score += 1;
+                if (player.boosting && player.nitro > 0) {
+                    player.nitro = Math.max(0, player.nitro - 0.9);
+                    addExplosion(player.x + 10, player.y + player.h, '#00f3ff', 2, 1.2);
+                    addExplosion(player.x + player.w - 10, player.y + player.h, '#ff1744', 2, 1.2);
                 } else {
-                    player.nitro = Math.min(100, player.nitro + 0.2);
-                    if (Math.random() < 0.35) {
-                        spawnParticles(player.x + player.width / 2, player.y + player.height, 'rgba(200,200,200,0.4)', 1, 0.7);
-                    }
+                    player.nitro = Math.min(100, player.nitro + 0.25);
                 }
-                document.getElementById('nitro-bar').style.width = player.nitro + '%';
-                document.getElementById('score').innerText = score;
 
-                // حرکت چپ و راست ماشین کمال
-                const roadLeft = 32;
-                const roadRight = canvas.width - 32 - player.width;
-                if (player.moveLeft && player.x > roadLeft) player.x -= player.speed;
-                if (player.moveRight && player.x < roadRight) player.x += player.speed;
+                const minX = 28;
+                const maxX = canvas.width - 28 - player.w;
+                if (player.moveLeft && player.x > minX) player.x -= player.speed;
+                if (player.moveRight && player.x < maxX) player.x += player.speed;
 
-                // تولید ماشین حریف و آیتم
-                if (enemies.length === 0 || enemies[enemies.length - 1].y > 145) {
-                    if (Math.random() < 0.05) spawnEnemy();
+                if (player.firing) fireBullet(now);
+
+                // حرکت گلوله‌ها
+                for (let i = bullets.length - 1; i >= 0; i--) {
+                    bullets[i].y -= 13;
+                    if (bullets[i].y < -20) bullets.splice(i, 1);
                 }
-                if (Math.random() < 0.018) spawnItem();
 
-                // حرکت آیتم‌ها (سکه و سپر)
-                for (let i = items.length - 1; i >= 0; i--) {
-                    const it = items[i];
-                    it.y += currentSpeed;
+                // اسپاون دشمن و آیتم
+                if (enemies.length === 0 || enemies[enemies.length - 1].y > 125) {
+                    if (Math.random() < 0.055) spawnEnemy();
+                }
+                if (Math.random() < 0.015) spawnPickup();
 
-                    const distX = Math.abs(it.x - (player.x + player.width / 2));
-                    const distY = Math.abs(it.y - (player.y + player.height / 2));
-
-                    if (distX < player.width / 2 + it.radius && distY < player.height / 2 + it.radius) {
-                        if (it.type === 'coin') {
-                            score += 25;
-                            playTone(880, 'sine', 0.15, 0.12);
-                            spawnParticles(it.x, it.y, '#ffd700', 10, 1.2);
+                // آیتم‌ها
+                for (let i = pickups.length - 1; i >= 0; i--) {
+                    const p = pickups[i];
+                    p.y += curSpeed * 0.85;
+                    const hitX = Math.abs(p.x - (player.x + player.w / 2)) < player.w / 2 + p.r;
+                    const hitY = Math.abs(p.y - (player.y + player.h / 2)) < player.h / 2 + p.r;
+                    if (hitX && hitY) {
+                        if (p.type === 'repair') {
+                            player.hp = Math.min(player.maxHp, player.hp + 30);
+                            sfx(620, 'triangle', 0.2, 0.14);
+                            addExplosion(p.x, p.y, '#00e676', 12, 1.3);
+                        } else if (p.type === 'shield') {
+                            player.shield = true;
+                            sfx(520, 'sine', 0.25, 0.14);
+                            addExplosion(p.x, p.y, '#00f3ff', 14, 1.3);
                         } else {
-                            player.hasShield = true;
-                            playTone(520, 'triangle', 0.25, 0.15);
-                            spawnParticles(it.x, it.y, '#00f3ff', 14, 1.2);
+                            score += 40;
+                            sfx(880, 'sine', 0.18, 0.14);
+                            addExplosion(p.x, p.y, '#ffd000', 14, 1.3);
                         }
-                        items.splice(i, 1);
+                        pickups.splice(i, 1);
                         continue;
                     }
-
-                    if (it.y > canvas.height + 30) items.splice(i, 1);
+                    if (p.y > canvas.height + 30) pickups.splice(i, 1);
                 }
 
-                // حرکت ماشین‌های حریف و برخورد
+                // دشمن‌ها، برخورد با گلوله و برخورد با کمال
                 for (let i = enemies.length - 1; i >= 0; i--) {
                     const e = enemies[i];
-                    e.y += currentSpeed * 0.78 + e.speedOffset;
+                    e.y += curSpeed * 0.65 + e.speed * 0.5;
 
-                    if (
-                        player.x < e.x + e.width - 6 &&
-                        player.x + player.width - 6 > e.x &&
-                        player.y < e.y + e.height - 6 &&
-                        player.y + player.height - 6 > e.y
-                    ) {
-                        if (player.hasShield) {
-                            // سپر محافظ ماشین دشمن را منفجر می‌کند!
-                            player.hasShield = false;
-                            shakeTime = 10;
-                            score += 30;
-                            playTone(180, 'sawtooth', 0.3, 0.2);
-                            spawnParticles(e.x + e.width / 2, e.y + e.height / 2, '#00f3ff', 25, 2);
-                            enemies.splice(i, 1);
-                            continue;
-                        } else {
-                            shakeTime = 18;
-                            playTone(110, 'sawtooth', 0.5, 0.25);
-                            spawnParticles(player.x + player.width / 2, player.y + player.height / 2, '#ff5500', 35, 2.5);
-                            gameOver();
+                    // برخورد گلوله با دشمن
+                    let destroyed = false;
+                    for (let b = bullets.length - 1; b >= 0; b--) {
+                        const bl = bullets[b];
+                        if (bl.x < e.x + e.w && bl.x + bl.w > e.x && bl.y < e.y + e.h && bl.y + bl.h > e.y) {
+                            bullets.splice(b, 1);
+                            e.hp -= 20;
+                            addExplosion(bl.x, bl.y, '#ffeb3b', 6, 1.2);
+                            if (e.hp <= 0) {
+                                kills += 1;
+                                score += 25;
+                                empCharge = Math.min(100, empCharge + 20);
+                                updateEmpButton();
+                                shake = 8;
+                                sfx(160, 'sawtooth', 0.25, 0.18, 60);
+                                addExplosion(e.x + e.w / 2, e.y + e.h / 2, '#ff3d00', 24, 2.2);
+                                enemies.splice(i, 1);
+                                destroyed = true;
+                            }
                             break;
                         }
+                    }
+                    if (destroyed) continue;
+
+                    // برخورد دشمن با ماشین کمال
+                    if (
+                        player.x < e.x + e.w - 5 &&
+                        player.x + player.w - 5 > e.x &&
+                        player.y < e.y + e.h - 5 &&
+                        player.y + player.h - 5 > e.y
+                    ) {
+                        enemies.splice(i, 1);
+                        if (player.shield) {
+                            player.shield = false;
+                            shake = 10;
+                            score += 20;
+                            sfx(200, 'square', 0.2, 0.16);
+                            addExplosion(e.x + e.w / 2, e.y + e.h / 2, '#00f3ff', 22, 2);
+                        } else {
+                            player.hp -= 35;
+                            shake = 16;
+                            sfx(110, 'sawtooth', 0.35, 0.22, 50);
+                            addExplosion(player.x + player.w / 2, player.y + player.h / 2, '#ff1744', 24, 2.2);
+                            if (player.hp <= 0) {
+                                player.hp = 0;
+                                updateHud();
+                                gameOver();
+                                break;
+                            }
+                        }
+                        continue;
                     }
 
                     if (e.y > canvas.height + 30) {
                         enemies.splice(i, 1);
-                        score += player.isNitro ? 20 : 10;
-                        if (score % 100 === 0) baseSpeed += 0.4;
+                        score += 5;
                     }
                 }
+
+                updateHud();
             }
 
-            drawRoad();
-            drawItems();
+            drawWarRoad();
 
-            for (let i = 0; i < enemies.length; i++) {
-                const e = enemies[i];
-                drawCar(e.x, e.y, e.width, e.height, e.mainColor, e.accentColor, false);
+            // گلوله‌ها
+            for (const bl of bullets) {
+                ctx.fillStyle = '#00f3ff';
+                ctx.fillRect(bl.x, bl.y, bl.w, bl.h);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(bl.x + 1, bl.y, bl.w - 2, 6);
             }
 
-            drawCar(player.x, player.y, player.width, player.height, '#00d4ff', '#090a0f', true);
+            // آیتم‌ها
+            for (const p of pickups) {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                ctx.fillStyle = p.type === 'repair' ? 'rgba(0,230,118,0.28)' : (p.type === 'shield' ? 'rgba(0,243,255,0.28)' : 'rgba(255,208,0,0.28)');
+                ctx.fill();
+                ctx.lineWidth = 2;
+                ctx.strokeStyle = p.type === 'repair' ? '#00e676' : (p.type === 'shield' ? '#00f3ff' : '#ffd000');
+                ctx.stroke();
 
-            // رسم ذرات آتش و دود
+                ctx.fillStyle = '#fff';
+                ctx.font = '14px Tahoma';
+                ctx.textAlign = 'center';
+                ctx.fillText(p.type === 'repair' ? '🔧' : (p.type === 'shield' ? '🛡️' : '💎'), p.x, p.y + 5);
+            }
+
+            // دشمن‌ها و کمال
+            for (const e of enemies) drawEnemyCar(e);
+            drawPlayerWarCar();
+
+            // موج شوک EMP
+            if (shockwave) {
+                shockwave.r += 16;
+                ctx.strokeStyle = '#ffd600';
+                ctx.lineWidth = 4;
+                ctx.beginPath();
+                ctx.arc(shockwave.x, shockwave.y, shockwave.r, 0, Math.PI * 2);
+                ctx.stroke();
+                if (shockwave.r >= shockwave.maxR) shockwave = null;
+            }
+
+            // ذرات انفجار
             for (let i = particles.length - 1; i >= 0; i--) {
-                const p = particles[i];
-                p.x += p.vx;
-                p.y += p.vy;
-                p.alpha -= 0.04;
-                if (p.alpha <= 0) {
+                const pt = particles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.alpha -= 0.035;
+                if (pt.alpha <= 0) {
                     particles.splice(i, 1);
                 } else {
-                    ctx.globalAlpha = p.alpha;
-                    ctx.fillStyle = p.color;
+                    ctx.globalAlpha = pt.alpha;
+                    ctx.fillStyle = pt.color;
                     ctx.beginPath();
-                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.arc(pt.x, pt.y, pt.size, 0, Math.PI * 2);
                     ctx.fill();
                     ctx.globalAlpha = 1;
                 }
             }
 
             ctx.restore();
-            requestAnimationFrame(update);
+            requestAnimationFrame(loop);
         }
 
-        function startGame() {
+        function startBattle() {
             initAudio();
-            playTone(440, 'triangle', 0.2, 0.15);
+            sfx(480, 'triangle', 0.2, 0.15, 720);
             document.getElementById('start-screen').style.display = 'none';
             document.getElementById('game-over-screen').style.display = 'none';
             resizeCanvas();
-            player.x = canvas.width / 2 - player.width / 2;
-            player.y = canvas.height - 155;
+
+            player.x = canvas.width / 2 - player.w / 2;
+            player.y = canvas.height - 165;
+            player.hp = 100;
             player.nitro = 100;
-            player.hasShield = false;
+            player.shield = false;
+
+            bullets = [];
             enemies = [];
-            items = [];
+            pickups = [];
             particles = [];
             score = 0;
-            baseSpeed = 6;
-            document.getElementById('score').innerText = score;
-            gameRunning = true;
+            kills = 0;
+            empCharge = 0;
+            shockwave = null;
+            updateEmpButton();
+            updateHud();
+            running = true;
         }
 
         function gameOver() {
-            gameRunning = false;
+            running = false;
+            addExplosion(player.x + player.w / 2, player.y + player.h / 2, '#ff5252', 40, 2.8);
             if (score > bestScore) {
                 bestScore = score;
-                localStorage.setItem('kamal_car_best', bestScore);
+                localStorage.setItem('kamal_war_best', bestScore);
                 document.getElementById('best').innerText = bestScore;
             }
             document.getElementById('final-score').innerText = score;
+            document.getElementById('final-kills').innerText = kills;
             document.getElementById('final-best').innerText = bestScore;
             document.getElementById('game-over-screen').style.display = 'block';
         }
 
-        document.getElementById('btn-start').addEventListener('click', startGame);
-        document.getElementById('btn-restart').addEventListener('click', startGame);
+        document.getElementById('btn-start').addEventListener('click', startBattle);
+        document.getElementById('btn-restart').addEventListener('click', startBattle);
 
-        const btnLeft = document.getElementById('btn-left');
-        const btnRight = document.getElementById('btn-right');
-        const btnNitro = document.getElementById('btn-nitro');
+        const bindHold = (id, onDown, onUp) => {
+            const el = document.getElementById(id);
+            el.addEventListener('touchstart', (e) => { e.preventDefault(); initAudio(); onDown(); }, { passive: false });
+            el.addEventListener('touchend', (e) => { e.preventDefault(); onUp(); });
+            el.addEventListener('touchcancel', onUp);
+            el.addEventListener('mousedown', () => { initAudio(); onDown(); });
+            el.addEventListener('mouseup', onUp);
+            el.addEventListener('mouseleave', onUp);
+        };
 
-        btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveLeft = true; }, { passive: false });
-        btnLeft.addEventListener('touchend', (e) => { e.preventDefault(); player.moveLeft = false; });
-        btnLeft.addEventListener('mousedown', () => player.moveLeft = true);
-        btnLeft.addEventListener('mouseup', () => player.moveLeft = false);
+        bindHold('btn-left', () => player.moveLeft = true, () => player.moveLeft = false);
+        bindHold('btn-right', () => player.moveRight = true, () => player.moveRight = false);
+        bindHold('btn-fire', () => player.firing = true, () => player.firing = false);
+        bindHold('btn-nitro', () => player.boosting = true, () => player.boosting = false);
 
-        btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveRight = true; }, { passive: false });
-        btnRight.addEventListener('touchend', (e) => { e.preventDefault(); player.moveRight = false; });
-        btnRight.addEventListener('mousedown', () => player.moveRight = true);
-        btnRight.addEventListener('mouseup', () => player.moveRight = false);
-
-        btnNitro.addEventListener('touchstart', (e) => { e.preventDefault(); player.isNitro = true; initAudio(); playTone(300, 'sawtooth', 0.2, 0.1); }, { passive: false });
-        btnNitro.addEventListener('touchend', (e) => { e.preventDefault(); player.isNitro = false; });
-        btnNitro.addEventListener('mousedown', () => { player.isNitro = true; });
-        btnNitro.addEventListener('mouseup', () => { player.isNitro = false; });
+        document.getElementById('btn-emp').addEventListener('click', () => {
+            initAudio();
+            triggerEmp();
+        });
 
         document.addEventListener('keydown', (e) => {
             if (e.key === 'ArrowLeft') player.moveLeft = true;
             if (e.key === 'ArrowRight') player.moveRight = true;
-            if (e.key === ' ' || e.key === 'ArrowUp') player.isNitro = true;
+            if (e.key === ' ') player.firing = true;
+            if (e.key === 'ArrowUp' || e.key === 'Shift') player.boosting = true;
+            if (e.key === 'e' || e.key === 'E') triggerEmp();
         });
         document.addEventListener('keyup', (e) => {
             if (e.key === 'ArrowLeft') player.moveLeft = false;
             if (e.key === 'ArrowRight') player.moveRight = false;
-            if (e.key === ' ' || e.key === 'ArrowUp') player.isNitro = false;
+            if (e.key === ' ') player.firing = false;
+            if (e.key === 'ArrowUp' || e.key === 'Shift') player.boosting = false;
         });
 
-        requestAnimationFrame(update);
+        requestAnimationFrame(loop);
     </script>
 </body>
 </html>
