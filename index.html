@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>بازی ماشین کمال</title>
+    <title>بازی ماشین کمال - نسخه توربو</title>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * {
@@ -14,7 +14,7 @@
             -webkit-user-select: none;
         }
         body {
-            background-color: #111;
+            background-color: #090a0f;
             color: #fff;
             font-family: Tahoma, sans-serif;
             overflow: hidden;
@@ -22,312 +22,703 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
+            width: 100vw;
             height: 100vh;
         }
-        #header {
-            position: absolute;
+        #hud {
+            position: fixed;
             top: 10px;
-            width: 90%;
+            width: 94%;
+            max-width: 410px;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            background: rgba(0, 0, 0, 0.7);
-            padding: 10px 15px;
-            border-radius: 12px;
-            border: 1px solid #00f3ff;
+            background: rgba(12, 16, 28, 0.85);
+            padding: 8px 14px;
+            border-radius: 14px;
+            border: 1.5px solid #00f3ff;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.3);
             z-index: 10;
         }
-        .title {
+        .hud-title {
             color: #00f3ff;
             font-weight: bold;
-            font-size: 16px;
-            text-shadow: 0 0 8px #00f3ff;
+            font-size: 14px;
+            text-shadow: 0 0 6px #00f3ff;
         }
-        .score-box {
-            font-size: 15px;
-            color: #ffeb3b;
+        .hud-stats {
+            display: flex;
+            gap: 12px;
+            font-size: 13px;
             font-weight: bold;
         }
-        canvas {
-            background-color: #222;
-            border-left: 4px solid #ff0055;
-            border-right: 4px solid #ff0055;
-            box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
-            max-width: 100%;
-            height: 100vh;
+        .score-txt { color: #ffeb3b; }
+        .best-txt { color: #00ff88; }
+
+        #nitro-bar-wrap {
+            position: fixed;
+            top: 56px;
+            width: 94%;
+            max-width: 410px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 6px;
+            overflow: hidden;
+            z-index: 10;
         }
+        #nitro-bar {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #00f3ff, #ff0055);
+            transition: width 0.1s;
+        }
+
+        canvas {
+            display: block;
+            background-color: #1c1e26;
+        }
+
         #start-screen, #game-over-screen {
-            position: absolute;
-            background: rgba(15, 15, 25, 0.92);
-            padding: 30px;
-            border-radius: 16px;
+            position: fixed;
+            background: rgba(12, 15, 26, 0.96);
+            padding: 26px 20px;
+            border-radius: 18px;
             text-align: center;
             border: 2px solid #00f3ff;
-            box-shadow: 0 0 25px rgba(0, 243, 255, 0.5);
-            z-index: 20;
-            width: 85%;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.45);
+            z-index: 25;
+            width: 88%;
             max-width: 350px;
         }
         h1 {
             color: #00f3ff;
-            margin-bottom: 10px;
-            font-size: 24px;
+            margin-bottom: 8px;
+            font-size: 22px;
+            text-shadow: 0 0 10px rgba(0, 243, 255, 0.6);
+        }
+        .subtitle {
+            color: #ff0055;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 14px;
         }
         p {
-            color: #ccc;
-            margin-bottom: 20px;
-            font-size: 14px;
-            line-height: 1.6;
+            color: #d0d7e5;
+            margin-bottom: 18px;
+            font-size: 13px;
+            line-height: 1.7;
         }
-        button {
-            background: linear-gradient(45deg, #ff0055, #ff5500);
+        .btn-main {
+            background: linear-gradient(45deg, #ff0055, #ff6600);
             color: white;
             border: none;
-            padding: 12px 30px;
-            font-size: 18px;
+            padding: 13px 32px;
+            font-size: 17px;
             font-weight: bold;
-            border-radius: 25px;
+            border-radius: 30px;
             cursor: pointer;
             font-family: Tahoma, sans-serif;
-            box-shadow: 0 4px 15px rgba(255, 0, 85, 0.5);
-            transition: transform 0.1s;
+            box-shadow: 0 4px 18px rgba(255, 0, 85, 0.6);
         }
-        button:active {
+        .btn-main:active {
             transform: scale(0.95);
         }
+
         .controls {
-            position: absolute;
-            bottom: 20px;
+            position: fixed;
+            bottom: 18px;
             width: 100%;
+            max-width: 420px;
             display: flex;
             justify-content: space-between;
-            padding: 0 20px;
+            align-items: center;
+            padding: 0 18px;
             z-index: 15;
             pointer-events: none;
         }
         .ctrl-btn {
-            width: 75px;
-            height: 75px;
-            background: rgba(255, 255, 255, 0.15);
-            border: 2px solid rgba(0, 243, 255, 0.6);
+            width: 72px;
+            height: 72px;
+            background: rgba(0, 243, 255, 0.16);
+            border: 2px solid #00f3ff;
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 30px;
+            font-size: 28px;
             color: #fff;
             pointer-events: auto;
-            backdrop-filter: blur(4px);
+            box-shadow: 0 0 12px rgba(0, 243, 255, 0.25);
         }
         .ctrl-btn:active {
-            background: rgba(0, 243, 255, 0.4);
+            background: rgba(0, 243, 255, 0.5);
+            transform: scale(0.93);
+        }
+        .nitro-btn {
+            width: 64px;
+            height: 64px;
+            background: rgba(255, 0, 85, 0.22);
+            border: 2px solid #ff0055;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 26px;
+            pointer-events: auto;
+            box-shadow: 0 0 14px rgba(255, 0, 85, 0.35);
+        }
+        .nitro-btn:active {
+            background: rgba(255, 0, 85, 0.6);
+            transform: scale(0.93);
         }
     </style>
 </head>
 <body>
 
-    <div id="header">
-        <div class="title">🏎️ بازی ماشین کمال</div>
-        <div class="score-box">امتیاز: <span id="score">0</span></div>
+    <div id="hud">
+        <div class="hud-title">🏎️ ماشین کمال</div>
+        <div class="hud-stats">
+            <div class="score-txt">امتیاز: <span id="score">0</span></div>
+            <div class="best-txt">رکورد: <span id="best">0</span></div>
+        </div>
     </div>
+    <div id="nitro-bar-wrap"><div id="nitro-bar"></div></div>
 
     <div id="start-screen">
         <h1>بازی برای کمال خانی</h1>
-        <p>با دکمه‌های چپ و راست یا لمس صفحه، ماشین رو هدایت کن و از برخورد با ماشین‌های دیگه جلوگیری کن!</p>
-        <button onclick="startGame()">شروع بازی</button>
+        <div class="subtitle">نسخه توربو و نئونی 🔥</div>
+        <p>
+            ◀ ▶ : فرمان چپ و راست<br>
+            🔥 : نیترو و سرعت مافوق صوت<br>
+            🪙 سکه بگیر | 🛡️ سپر محافظ بردار
+        </p>
+        <button class="btn-main" id="btn-start">شروع مسابقه</button>
     </div>
 
     <div id="game-over-screen" style="display: none;">
-        <h1 style="color: #ff0055;">تصادف کردی!</h1>
-        <p>امتیاز نهایی کمال: <span id="final-score" style="color:#ffeb3b; font-weight:bold;">0</span></p>
-        <button onclick="startGame()">بازی مجدد</button>
+        <h1 style="color: #ff0055;">تصادف سنگین!</h1>
+        <p>
+            امتیاز کمال: <span id="final-score" style="color:#ffeb3b; font-weight:bold;">0</span><br>
+            بهترین رکورد: <span id="final-best" style="color:#00ff88; font-weight:bold;">0</span>
+        </p>
+        <button class="btn-main" id="btn-restart">مسابقه مجدد</button>
     </div>
 
     <canvas id="gameCanvas"></canvas>
 
     <div class="controls">
         <div class="ctrl-btn" id="btn-left">◀</div>
+        <div class="nitro-btn" id="btn-nitro">🔥</div>
         <div class="ctrl-btn" id="btn-right">▶</div>
     </div>
 
     <script>
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+        try {
+            if (window.Telegram && window.Telegram.WebApp) {
+                window.Telegram.WebApp.expand();
+            }
+        } catch (e) {}
+
+        // سیستم صدای داخلی (Web Audio API)
+        let audioCtx = null;
+        function initAudio() {
+            if (!audioCtx) {
+                const AudioContext = window.AudioContext || window.webkitAudioContext;
+                if (AudioContext) audioCtx = new AudioContext();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        function playTone(freq, type, duration, vol = 0.1) {
+            if (!audioCtx) return;
+            try {
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+                osc.stop(audioCtx.currentTime + duration);
+            } catch (e) {}
+        }
 
         const canvas = document.getElementById('gameCanvas');
         const ctx = canvas.getContext('2d');
-        
-        canvas.width = Math.min(window.innerWidth, 400);
-        canvas.height = window.innerHeight;
+
+        function resizeCanvas() {
+            canvas.width = Math.min(window.innerWidth, 420);
+            canvas.height = window.innerHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
 
         let gameRunning = false;
         let score = 0;
-        let speed = 5;
-        let roadLineOffset = 0;
+        let bestScore = parseInt(localStorage.getItem('kamal_car_best') || '0');
+        document.getElementById('best').innerText = bestScore;
+
+        let baseSpeed = 6;
+        let roadOffset = 0;
+        let shakeTime = 0;
         let enemies = [];
-        let animationId;
+        let items = []; // سکه و سپر
+        let particles = []; // دود، آتش و انفجار
+        let scenery = []; // درخت و چراغ کنار جاده
 
         const player = {
-            width: 44,
-            height: 80,
-            x: canvas.width / 2 - 22,
-            y: canvas.height - 150,
-            speed: 7,
+            width: 46,
+            height: 86,
+            x: canvas.width / 2 - 23,
+            y: canvas.height - 155,
+            speed: 7.5,
             moveLeft: false,
-            moveRight: false
+            moveRight: false,
+            nitro: 100,
+            isNitro: false,
+            hasShield: false
         };
 
-        // کنترل‌های لمسی و کیبورد
-        const btnLeft = document.getElementById('btn-left');
-        const btnRight = document.getElementById('btn-right');
+        // ساخت درخت‌ها و تیرهای چراغ کنار جاده
+        function initScenery() {
+            scenery = [];
+            for (let y = 0; y < canvas.height + 100; y += 90) {
+                scenery.push({ y: y, side: 'left', type: Math.random() > 0.4 ? 'tree' : 'lamp' });
+                scenery.push({ y: y + 45, side: 'right', type: Math.random() > 0.4 ? 'tree' : 'lamp' });
+            }
+        }
+        initScenery();
 
-        btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveLeft = true; });
-        btnLeft.addEventListener('touchend', () => { player.moveLeft = false; });
-        btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveRight = true; });
-        btnRight.addEventListener('touchend', () => { player.moveRight = false; });
+        function drawScenery() {
+            const roadMargin = 28;
+            // حاشیه سبز تیره کنار جاده
+            ctx.fillStyle = '#0f1c18';
+            ctx.fillRect(0, 0, roadMargin, canvas.height);
+            ctx.fillRect(canvas.width - roadMargin, 0, roadMargin, canvas.height);
 
-        btnLeft.addEventListener('mousedown', () => player.moveLeft = true);
-        btnLeft.addEventListener('mouseup', () => player.moveLeft = false);
-        btnRight.addEventListener('mousedown', () => player.moveRight = true);
-        btnRight.addEventListener('mouseup', () => player.moveRight = false);
+            // گاردریل قرمز و سفید
+            const segH = 24;
+            const offset = roadOffset % (segH * 2);
+            for (let y = -segH * 2 + offset; y < canvas.height; y += segH) {
+                const isRed = Math.floor((y - offset) / segH) % 2 === 0;
+                ctx.fillStyle = isRed ? '#ff0055' : '#e6e6e6';
+                ctx.fillRect(roadMargin - 5, y, 5, segH);
+                ctx.fillRect(canvas.width - roadMargin, y, 5, segH);
+            }
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'ArrowLeft') player.moveLeft = true;
-            if (e.key === 'ArrowRight') player.moveRight = true;
-        });
-        document.addEventListener('keyup', (e) => {
-            if (e.key === 'ArrowLeft') player.moveLeft = false;
-            if (e.key === 'ArrowRight') player.moveRight = false;
-        });
+            // درخت و چراغ برق
+            for (let i = 0; i < scenery.length; i++) {
+                const s = scenery[i];
+                const sx = s.side === 'left' ? 12 : canvas.width - 12;
 
-        function drawCar(x, y, w, h, color, isPlayer = false) {
-            // بدنه اصلی
-            ctx.fillStyle = color;
-            ctx.beginPath();
-            ctx.roundRect(x, y, w, h, 8);
-            ctx.fill();
-
-            // شیشه جلو و عقب
-            ctx.fillStyle = '#111';
-            ctx.fillRect(x + 6, y + 15, w - 12, 16);
-            ctx.fillRect(x + 6, y + h - 25, w - 12, 12);
-
-            // چراغ‌ها
-            ctx.fillStyle = isPlayer ? '#00f3ff' : '#ffeb3b';
-            ctx.fillRect(x + 4, y + 2, 8, 5);
-            ctx.fillRect(x + w - 12, y + 2, 8, 5);
-
-            // چراغ خطر عقب
-            ctx.fillStyle = '#ff0000';
-            ctx.fillRect(x + 4, y + h - 5, 8, 4);
-            ctx.fillRect(x + w - 12, y + h - 5, 8, 4);
+                if (s.type === 'tree') {
+                    ctx.fillStyle = '#00b862';
+                    ctx.beginPath();
+                    ctx.arc(sx, s.y, 9, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#00ff88';
+                    ctx.beginPath();
+                    ctx.arc(sx - 2, s.y - 2, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                } else {
+                    ctx.fillStyle = '#ffeb3b';
+                    ctx.beginPath();
+                    ctx.arc(sx, s.y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = 'rgba(255, 235, 59, 0.22)';
+                    ctx.beginPath();
+                    ctx.arc(sx, s.y, 14, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+            }
         }
 
         function drawRoad() {
-            ctx.fillStyle = '#2a2a2e';
+            ctx.fillStyle = '#1d2029';
             ctx.fillRect(0, 0, canvas.width, canvas.height);
 
-            // خط‌کشی وسط جاده
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
-            ctx.lineWidth = 4;
-            ctx.setLineDash([30, 30]);
-            ctx.lineDashOffset = -roadLineOffset;
+            drawScenery();
 
-            const laneWidth = canvas.width / 3;
-            for (let i = 1; i < 3; i++) {
+            const roadLeft = 28;
+            const roadWidth = canvas.width - 56;
+            const laneWidth = roadWidth / 3;
+
+            // خط‌کشی وسط ۳ لاین
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+            const dashH = 30;
+            const cycle = 60;
+            const offset = roadOffset % cycle;
+
+            for (let lane = 1; lane < 3; lane++) {
+                const lx = roadLeft + lane * laneWidth - 2;
+                for (let y = -cycle + offset; y < canvas.height; y += cycle) {
+                    ctx.fillRect(lx, y, 4, dashH);
+                }
+            }
+        }
+
+        function drawCar(x, y, w, h, mainColor, accentColor, isPlayer) {
+            // سایه زیر ماشین
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
+            ctx.fillRect(x + 4, y + 6, w, h);
+
+            // چرخ‌ها
+            ctx.fillStyle = '#070709';
+            ctx.fillRect(x - 4, y + 12, 5, 18);
+            ctx.fillRect(x + w - 1, y + 12, 5, 18);
+            ctx.fillRect(x - 4, y + h - 30, 5, 18);
+            ctx.fillRect(x + w - 1, y + h - 30, 5, 18);
+
+            // بدنه اصلی
+            ctx.fillStyle = mainColor;
+            ctx.fillRect(x, y, w, h);
+
+            // خط اسپرت وسط ماشین
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(x + w / 2 - 4, y, 8, h);
+
+            // شیشه جلو و عقب
+            ctx.fillStyle = '#10141f';
+            ctx.fillRect(x + 6, y + 16, w - 12, 16);
+            ctx.fillRect(x + 7, y + h - 26, w - 14, 12);
+
+            // سقف
+            ctx.fillStyle = mainColor;
+            ctx.fillRect(x + 8, y + 34, w - 16, h - 62);
+
+            // اسپویلر (باله عقب) برای ماشین کمال
+            if (isPlayer) {
+                ctx.fillStyle = '#ff0055';
+                ctx.fillRect(x - 2, y + h - 7, w + 4, 6);
+            }
+
+            // نور چراغ‌های جلو
+            ctx.fillStyle = isPlayer ? 'rgba(0, 243, 255, 0.25)' : 'rgba(255, 235, 59, 0.15)';
+            ctx.beginPath();
+            ctx.moveTo(x + 5, y);
+            ctx.lineTo(x - 10, y - 45);
+            ctx.lineTo(x + w + 10, y - 45);
+            ctx.lineTo(x + w - 5, y);
+            ctx.closePath();
+            ctx.fill();
+
+            // چراغ جلو
+            ctx.fillStyle = isPlayer ? '#00f3ff' : '#ffeb3b';
+            ctx.fillRect(x + 4, y + 1, 9, 4);
+            ctx.fillRect(x + w - 13, y + 1, 9, 4);
+
+            // چراغ ترمز عقب
+            ctx.fillStyle = '#ff1744';
+            ctx.fillRect(x + 4, y + h - 4, 9, 4);
+            ctx.fillRect(x + w - 13, y + h - 4, 9, 4);
+
+            // سپر محافظ آبی دور ماشین کمال
+            if (isPlayer && player.hasShield) {
+                ctx.strokeStyle = '#00f3ff';
+                ctx.lineWidth = 3;
                 ctx.beginPath();
-                ctx.moveTo(laneWidth * i, 0);
-                ctx.lineTo(laneWidth * i, canvas.height);
+                ctx.arc(x + w / 2, y + h / 2, h * 0.65, 0, Math.PI * 2);
                 ctx.stroke();
             }
-            ctx.setLineDash([]);
-            roadLineOffset += speed;
+        }
+
+        function spawnParticles(x, y, color, count, speedScale = 1) {
+            for (let i = 0; i < count; i++) {
+                particles.push({
+                    x: x,
+                    y: y,
+                    vx: (Math.random() - 0.5) * 4 * speedScale,
+                    vy: (Math.random() * 3 + 1) * speedScale,
+                    size: Math.random() * 5 + 2,
+                    alpha: 1,
+                    color: color
+                });
+            }
         }
 
         function spawnEnemy() {
-            const colors = ['#ff0055', '#ff9900', '#aa00ff', '#00cc66'];
-            const randomColor = colors[Math.floor(Math.random() * colors.length)];
-            const x = Math.random() * (canvas.width - 50) + 5;
+            const styles = [
+                { main: '#ff0055', accent: '#ffffff' },
+                { main: '#ff9100', accent: '#111111' },
+                { main: '#aa00ff', accent: '#00f3ff' },
+                { main: '#00c853', accent: '#ffeb3b' },
+                { main: '#eceff1', accent: '#ff0055' }
+            ];
+            const roadLeft = 28;
+            const laneWidth = (canvas.width - 56) / 3;
+            const lane = Math.floor(Math.random() * 3);
+            const w = 44;
+            const h = 82;
+            const x = roadLeft + lane * laneWidth + (laneWidth - w) / 2;
+            const st = styles[Math.floor(Math.random() * styles.length)];
+
             enemies.push({
                 x: x,
-                y: -90,
-                width: 44,
-                height: 80,
-                color: randomColor
+                y: -h - 20,
+                width: w,
+                height: h,
+                mainColor: st.main,
+                accentColor: st.accent,
+                speedOffset: Math.random() * 1.5
             });
         }
 
+        function spawnItem() {
+            const roadLeft = 28;
+            const laneWidth = (canvas.width - 56) / 3;
+            const lane = Math.floor(Math.random() * 3);
+            const x = roadLeft + lane * laneWidth + laneWidth / 2;
+            const type = Math.random() < 0.8 ? 'coin' : 'shield';
+
+            items.push({
+                x: x,
+                y: -30,
+                radius: 14,
+                type: type
+            });
+        }
+
+        function drawItems() {
+            for (let i = 0; i < items.length; i++) {
+                const it = items[i];
+                if (it.type === 'coin') {
+                    ctx.fillStyle = '#ffd700';
+                    ctx.beginPath();
+                    ctx.arc(it.x, it.y, it.radius, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fff59d';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+                    ctx.fillStyle = '#b28704';
+                    ctx.font = 'bold 13px Tahoma';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('$', it.x, it.y + 4);
+                } else {
+                    ctx.fillStyle = 'rgba(0, 243, 255, 0.35)';
+                    ctx.beginPath();
+                    ctx.arc(it.x, it.y, it.radius + 2, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#00f3ff';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.font = 'bold 12px Tahoma';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('🛡️', it.x, it.y + 4);
+                }
+            }
+        }
+
         function update() {
-            if (!gameRunning) return;
+            ctx.save();
+            if (shakeTime > 0) {
+                const dx = (Math.random() - 0.5) * 12;
+                const dy = (Math.random() - 0.5) * 12;
+                ctx.translate(dx, dy);
+                shakeTime--;
+            }
 
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            const currentSpeed = (player.isNitro && player.nitro > 0) ? baseSpeed * 1.85 : baseSpeed;
+
+            if (gameRunning) {
+                roadOffset += currentSpeed;
+                for (let i = 0; i < scenery.length; i++) {
+                    scenery[i].y += currentSpeed;
+                    if (scenery[i].y > canvas.height + 30) {
+                        scenery[i].y = -30;
+                    }
+                }
+
+                // مدیریت نیترو
+                if (player.isNitro && player.nitro > 0) {
+                    player.nitro = Math.max(0, player.nitro - 0.8);
+                    spawnParticles(player.x + 12, player.y + player.height, '#00f3ff', 2, 1.5);
+                    spawnParticles(player.x + player.width - 12, player.y + player.height, '#ff0055', 2, 1.5);
+                    if (Math.random() < 0.2) score += 1;
+                } else {
+                    player.nitro = Math.min(100, player.nitro + 0.2);
+                    if (Math.random() < 0.35) {
+                        spawnParticles(player.x + player.width / 2, player.y + player.height, 'rgba(200,200,200,0.4)', 1, 0.7);
+                    }
+                }
+                document.getElementById('nitro-bar').style.width = player.nitro + '%';
+                document.getElementById('score').innerText = score;
+
+                // حرکت چپ و راست ماشین کمال
+                const roadLeft = 32;
+                const roadRight = canvas.width - 32 - player.width;
+                if (player.moveLeft && player.x > roadLeft) player.x -= player.speed;
+                if (player.moveRight && player.x < roadRight) player.x += player.speed;
+
+                // تولید ماشین حریف و آیتم
+                if (enemies.length === 0 || enemies[enemies.length - 1].y > 145) {
+                    if (Math.random() < 0.05) spawnEnemy();
+                }
+                if (Math.random() < 0.018) spawnItem();
+
+                // حرکت آیتم‌ها (سکه و سپر)
+                for (let i = items.length - 1; i >= 0; i--) {
+                    const it = items[i];
+                    it.y += currentSpeed;
+
+                    const distX = Math.abs(it.x - (player.x + player.width / 2));
+                    const distY = Math.abs(it.y - (player.y + player.height / 2));
+
+                    if (distX < player.width / 2 + it.radius && distY < player.height / 2 + it.radius) {
+                        if (it.type === 'coin') {
+                            score += 25;
+                            playTone(880, 'sine', 0.15, 0.12);
+                            spawnParticles(it.x, it.y, '#ffd700', 10, 1.2);
+                        } else {
+                            player.hasShield = true;
+                            playTone(520, 'triangle', 0.25, 0.15);
+                            spawnParticles(it.x, it.y, '#00f3ff', 14, 1.2);
+                        }
+                        items.splice(i, 1);
+                        continue;
+                    }
+
+                    if (it.y > canvas.height + 30) items.splice(i, 1);
+                }
+
+                // حرکت ماشین‌های حریف و برخورد
+                for (let i = enemies.length - 1; i >= 0; i--) {
+                    const e = enemies[i];
+                    e.y += currentSpeed * 0.78 + e.speedOffset;
+
+                    if (
+                        player.x < e.x + e.width - 6 &&
+                        player.x + player.width - 6 > e.x &&
+                        player.y < e.y + e.height - 6 &&
+                        player.y + player.height - 6 > e.y
+                    ) {
+                        if (player.hasShield) {
+                            // سپر محافظ ماشین دشمن را منفجر می‌کند!
+                            player.hasShield = false;
+                            shakeTime = 10;
+                            score += 30;
+                            playTone(180, 'sawtooth', 0.3, 0.2);
+                            spawnParticles(e.x + e.width / 2, e.y + e.height / 2, '#00f3ff', 25, 2);
+                            enemies.splice(i, 1);
+                            continue;
+                        } else {
+                            shakeTime = 18;
+                            playTone(110, 'sawtooth', 0.5, 0.25);
+                            spawnParticles(player.x + player.width / 2, player.y + player.height / 2, '#ff5500', 35, 2.5);
+                            gameOver();
+                            break;
+                        }
+                    }
+
+                    if (e.y > canvas.height + 30) {
+                        enemies.splice(i, 1);
+                        score += player.isNitro ? 20 : 10;
+                        if (score % 100 === 0) baseSpeed += 0.4;
+                    }
+                }
+            }
+
             drawRoad();
+            drawItems();
 
-            // حرکت بازیکن
-            if (player.moveLeft && player.x > 5) {
-                player.x -= player.speed;
-            }
-            if (player.moveRight && player.x < canvas.width - player.width - 5) {
-                player.x += player.speed;
+            for (let i = 0; i < enemies.length; i++) {
+                const e = enemies[i];
+                drawCar(e.x, e.y, e.width, e.height, e.mainColor, e.accentColor, false);
             }
 
-            drawCar(player.x, player.y, player.width, player.height, '#00f3ff', true);
+            drawCar(player.x, player.y, player.width, player.height, '#00d4ff', '#090a0f', true);
 
-            // تولید دشمن
-            if (Math.random() < 0.025) {
-                // جلوگیری از اسپاون شدن روی هم
-                if (enemies.length === 0 || enemies[enemies.length - 1].y > 120) {
-                    spawnEnemy();
+            // رسم ذرات آتش و دود
+            for (let i = particles.length - 1; i >= 0; i--) {
+                const p = particles[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= 0.04;
+                if (p.alpha <= 0) {
+                    particles.splice(i, 1);
+                } else {
+                    ctx.globalAlpha = p.alpha;
+                    ctx.fillStyle = p.color;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
                 }
             }
 
-            // حرکت و برخورد دشمنان
-            for (let i = enemies.length - 1; i >= 0; i--) {
-                let e = enemies[i];
-                e.y += speed;
-                drawCar(e.x, e.y, e.width, e.height, e.color);
-
-                // تشخیص برخورد
-                if (
-                    player.x < e.x + e.width - 6 &&
-                    player.x + player.width - 6 > e.x &&
-                    player.y < e.y + e.height - 6 &&
-                    player.y + player.height - 6 > e.y
-                ) {
-                    gameOver();
-                    return;
-                }
-
-                // رد شدن ماشین و گرفتن امتیاز
-                if (e.y > canvas.height) {
-                    enemies.splice(i, 1);
-                    score += 10;
-                    document.getElementById('score').innerText = score;
-                    if (score % 50 === 0) speed += 0.5; // افزایش سختی
-                }
-            }
-
-            animationId = requestAnimationFrame(update);
+            ctx.restore();
+            requestAnimationFrame(update);
         }
 
         function startGame() {
+            initAudio();
+            playTone(440, 'triangle', 0.2, 0.15);
             document.getElementById('start-screen').style.display = 'none';
             document.getElementById('game-over-screen').style.display = 'none';
-            player.x = canvas.width / 2 - 22;
+            resizeCanvas();
+            player.x = canvas.width / 2 - player.width / 2;
+            player.y = canvas.height - 155;
+            player.nitro = 100;
+            player.hasShield = false;
             enemies = [];
+            items = [];
+            particles = [];
             score = 0;
-            speed = 5;
+            baseSpeed = 6;
             document.getElementById('score').innerText = score;
             gameRunning = true;
-            update();
         }
 
         function gameOver() {
             gameRunning = false;
-            cancelAnimationFrame(animationId);
+            if (score > bestScore) {
+                bestScore = score;
+                localStorage.setItem('kamal_car_best', bestScore);
+                document.getElementById('best').innerText = bestScore;
+            }
             document.getElementById('final-score').innerText = score;
+            document.getElementById('final-best').innerText = bestScore;
             document.getElementById('game-over-screen').style.display = 'block';
         }
+
+        document.getElementById('btn-start').addEventListener('click', startGame);
+        document.getElementById('btn-restart').addEventListener('click', startGame);
+
+        const btnLeft = document.getElementById('btn-left');
+        const btnRight = document.getElementById('btn-right');
+        const btnNitro = document.getElementById('btn-nitro');
+
+        btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveLeft = true; }, { passive: false });
+        btnLeft.addEventListener('touchend', (e) => { e.preventDefault(); player.moveLeft = false; });
+        btnLeft.addEventListener('mousedown', () => player.moveLeft = true);
+        btnLeft.addEventListener('mouseup', () => player.moveLeft = false);
+
+        btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveRight = true; }, { passive: false });
+        btnRight.addEventListener('touchend', (e) => { e.preventDefault(); player.moveRight = false; });
+        btnRight.addEventListener('mousedown', () => player.moveRight = true);
+        btnRight.addEventListener('mouseup', () => player.moveRight = false);
+
+        btnNitro.addEventListener('touchstart', (e) => { e.preventDefault(); player.isNitro = true; initAudio(); playTone(300, 'sawtooth', 0.2, 0.1); }, { passive: false });
+        btnNitro.addEventListener('touchend', (e) => { e.preventDefault(); player.isNitro = false; });
+        btnNitro.addEventListener('mousedown', () => { player.isNitro = true; });
+        btnNitro.addEventListener('mouseup', () => { player.isNitro = false; });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') player.moveLeft = true;
+            if (e.key === 'ArrowRight') player.moveRight = true;
+            if (e.key === ' ' || e.key === 'ArrowUp') player.isNitro = true;
+        });
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft') player.moveLeft = false;
+            if (e.key === 'ArrowRight') player.moveRight = false;
+            if (e.key === ' ' || e.key === 'ArrowUp') player.isNitro = false;
+        });
+
+        requestAnimationFrame(update);
     </script>
 </body>
 </html>
