@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>بازی ماشین کمال</title>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+        body {
+            background-color: #111;
+            color: #fff;
+            font-family: Tahoma, sans-serif;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+        }
+        #header {
+            position: absolute;
+            top: 10px;
+            width: 90%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 10px 15px;
+            border-radius: 12px;
+            border: 1px solid #00f3ff;
+            z-index: 10;
+        }
+        .title {
+            color: #00f3ff;
+            font-weight: bold;
+            font-size: 16px;
+            text-shadow: 0 0 8px #00f3ff;
+        }
+        .score-box {
+            font-size: 15px;
+            color: #ffeb3b;
+            font-weight: bold;
+        }
+        canvas {
+            background-color: #222;
+            border-left: 4px solid #ff0055;
+            border-right: 4px solid #ff0055;
+            box-shadow: 0 0 20px rgba(255, 0, 85, 0.4);
+            max-width: 100%;
+            height: 100vh;
+        }
+        #start-screen, #game-over-screen {
+            position: absolute;
+            background: rgba(15, 15, 25, 0.92);
+            padding: 30px;
+            border-radius: 16px;
+            text-align: center;
+            border: 2px solid #00f3ff;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.5);
+            z-index: 20;
+            width: 85%;
+            max-width: 350px;
+        }
+        h1 {
+            color: #00f3ff;
+            margin-bottom: 10px;
+            font-size: 24px;
+        }
+        p {
+            color: #ccc;
+            margin-bottom: 20px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        button {
+            background: linear-gradient(45deg, #ff0055, #ff5500);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 18px;
+            font-weight: bold;
+            border-radius: 25px;
+            cursor: pointer;
+            font-family: Tahoma, sans-serif;
+            box-shadow: 0 4px 15px rgba(255, 0, 85, 0.5);
+            transition: transform 0.1s;
+        }
+        button:active {
+            transform: scale(0.95);
+        }
+        .controls {
+            position: absolute;
+            bottom: 20px;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            padding: 0 20px;
+            z-index: 15;
+            pointer-events: none;
+        }
+        .ctrl-btn {
+            width: 75px;
+            height: 75px;
+            background: rgba(255, 255, 255, 0.15);
+            border: 2px solid rgba(0, 243, 255, 0.6);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 30px;
+            color: #fff;
+            pointer-events: auto;
+            backdrop-filter: blur(4px);
+        }
+        .ctrl-btn:active {
+            background: rgba(0, 243, 255, 0.4);
+        }
+    </style>
+</head>
+<body>
+
+    <div id="header">
+        <div class="title">🏎️ بازی ماشین کمال</div>
+        <div class="score-box">امتیاز: <span id="score">0</span></div>
+    </div>
+
+    <div id="start-screen">
+        <h1>بازی برای کمال خانی</h1>
+        <p>با دکمه‌های چپ و راست یا لمس صفحه، ماشین رو هدایت کن و از برخورد با ماشین‌های دیگه جلوگیری کن!</p>
+        <button onclick="startGame()">شروع بازی</button>
+    </div>
+
+    <div id="game-over-screen" style="display: none;">
+        <h1 style="color: #ff0055;">تصادف کردی!</h1>
+        <p>امتیاز نهایی کمال: <span id="final-score" style="color:#ffeb3b; font-weight:bold;">0</span></p>
+        <button onclick="startGame()">بازی مجدد</button>
+    </div>
+
+    <canvas id="gameCanvas"></canvas>
+
+    <div class="controls">
+        <div class="ctrl-btn" id="btn-left">◀</div>
+        <div class="ctrl-btn" id="btn-right">▶</div>
+    </div>
+
+    <script>
+        const tg = window.Telegram.WebApp;
+        tg.expand();
+
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        canvas.width = Math.min(window.innerWidth, 400);
+        canvas.height = window.innerHeight;
+
+        let gameRunning = false;
+        let score = 0;
+        let speed = 5;
+        let roadLineOffset = 0;
+        let enemies = [];
+        let animationId;
+
+        const player = {
+            width: 44,
+            height: 80,
+            x: canvas.width / 2 - 22,
+            y: canvas.height - 150,
+            speed: 7,
+            moveLeft: false,
+            moveRight: false
+        };
+
+        // کنترل‌های لمسی و کیبورد
+        const btnLeft = document.getElementById('btn-left');
+        const btnRight = document.getElementById('btn-right');
+
+        btnLeft.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveLeft = true; });
+        btnLeft.addEventListener('touchend', () => { player.moveLeft = false; });
+        btnRight.addEventListener('touchstart', (e) => { e.preventDefault(); player.moveRight = true; });
+        btnRight.addEventListener('touchend', () => { player.moveRight = false; });
+
+        btnLeft.addEventListener('mousedown', () => player.moveLeft = true);
+        btnLeft.addEventListener('mouseup', () => player.moveLeft = false);
+        btnRight.addEventListener('mousedown', () => player.moveRight = true);
+        btnRight.addEventListener('mouseup', () => player.moveRight = false);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowLeft') player.moveLeft = true;
+            if (e.key === 'ArrowRight') player.moveRight = true;
+        });
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft') player.moveLeft = false;
+            if (e.key === 'ArrowRight') player.moveRight = false;
+        });
+
+        function drawCar(x, y, w, h, color, isPlayer = false) {
+            // بدنه اصلی
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.roundRect(x, y, w, h, 8);
+            ctx.fill();
+
+            // شیشه جلو و عقب
+            ctx.fillStyle = '#111';
+            ctx.fillRect(x + 6, y + 15, w - 12, 16);
+            ctx.fillRect(x + 6, y + h - 25, w - 12, 12);
+
+            // چراغ‌ها
+            ctx.fillStyle = isPlayer ? '#00f3ff' : '#ffeb3b';
+            ctx.fillRect(x + 4, y + 2, 8, 5);
+            ctx.fillRect(x + w - 12, y + 2, 8, 5);
+
+            // چراغ خطر عقب
+            ctx.fillStyle = '#ff0000';
+            ctx.fillRect(x + 4, y + h - 5, 8, 4);
+            ctx.fillRect(x + w - 12, y + h - 5, 8, 4);
+        }
+
+        function drawRoad() {
+            ctx.fillStyle = '#2a2a2e';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // خط‌کشی وسط جاده
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.5)';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([30, 30]);
+            ctx.lineDashOffset = -roadLineOffset;
+
+            const laneWidth = canvas.width / 3;
+            for (let i = 1; i < 3; i++) {
+                ctx.beginPath();
+                ctx.moveTo(laneWidth * i, 0);
+                ctx.lineTo(laneWidth * i, canvas.height);
+                ctx.stroke();
+            }
+            ctx.setLineDash([]);
+            roadLineOffset += speed;
+        }
+
+        function spawnEnemy() {
+            const colors = ['#ff0055', '#ff9900', '#aa00ff', '#00cc66'];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            const x = Math.random() * (canvas.width - 50) + 5;
+            enemies.push({
+                x: x,
+                y: -90,
+                width: 44,
+                height: 80,
+                color: randomColor
+            });
+        }
+
+        function update() {
+            if (!gameRunning) return;
+
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            drawRoad();
+
+            // حرکت بازیکن
+            if (player.moveLeft && player.x > 5) {
+                player.x -= player.speed;
+            }
+            if (player.moveRight && player.x < canvas.width - player.width - 5) {
+                player.x += player.speed;
+            }
+
+            drawCar(player.x, player.y, player.width, player.height, '#00f3ff', true);
+
+            // تولید دشمن
+            if (Math.random() < 0.025) {
+                // جلوگیری از اسپاون شدن روی هم
+                if (enemies.length === 0 || enemies[enemies.length - 1].y > 120) {
+                    spawnEnemy();
+                }
+            }
+
+            // حرکت و برخورد دشمنان
+            for (let i = enemies.length - 1; i >= 0; i--) {
+                let e = enemies[i];
+                e.y += speed;
+                drawCar(e.x, e.y, e.width, e.height, e.color);
+
+                // تشخیص برخورد
+                if (
+                    player.x < e.x + e.width - 6 &&
+                    player.x + player.width - 6 > e.x &&
+                    player.y < e.y + e.height - 6 &&
+                    player.y + player.height - 6 > e.y
+                ) {
+                    gameOver();
+                    return;
+                }
+
+                // رد شدن ماشین و گرفتن امتیاز
+                if (e.y > canvas.height) {
+                    enemies.splice(i, 1);
+                    score += 10;
+                    document.getElementById('score').innerText = score;
+                    if (score % 50 === 0) speed += 0.5; // افزایش سختی
+                }
+            }
+
+            animationId = requestAnimationFrame(update);
+        }
+
+        function startGame() {
+            document.getElementById('start-screen').style.display = 'none';
+            document.getElementById('game-over-screen').style.display = 'none';
+            player.x = canvas.width / 2 - 22;
+            enemies = [];
+            score = 0;
+            speed = 5;
+            document.getElementById('score').innerText = score;
+            gameRunning = true;
+            update();
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            cancelAnimationFrame(animationId);
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('game-over-screen').style.display = 'block';
+        }
+    </script>
+</body>
+</html>
